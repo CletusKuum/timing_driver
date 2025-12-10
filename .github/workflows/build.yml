@@ -1,0 +1,34 @@
+name: Build
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+    - uses: actions/checkout@v3
+    - name: Build
+      run: |
+        cd timing_driver
+        .\build.bat
+
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v3
+    - name: Install dependencies
+      run: sudo apt-get update && sudo apt-get install -y gcc
+    - name: Build
+      run: |
+        cd timing_driver
+        mkdir -p build
+        gcc -c timeLib.c -o build/timeLib.o -I. -std=c99 -Wall
+        gcc -c implementations/timeLib_system.c -o build/timeLib_system.o -I. -std=c99 -Wall
+        gcc -c timeLib_utils.c -o build/timeLib_utils.o -I. -std=c99 -Wall
+        gcc -c examples/example_main.c -o build/example_main.o -I. -std=c99 -Wall
+        gcc build/timeLib.o build/timeLib_system.o build/timeLib_utils.o build/example_main.o -o build/example -std=c99
+
