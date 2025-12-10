@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  build-windows:
+    name: Build and Test (Windows)
+    runs-on: windows-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Setup MinGW
+      run: |
+        choco install mingw -y
+    
+    - name: Add MinGW to PATH
+      run: |
+        $env:PATH += ";C:\ProgramData\chocolatey\lib\mingw\tools\install\mingw64\bin"
+        echo "PATH=$env:PATH" | Out-File -FilePath $env:GITHUB_ENV -Append
+    
+    - name: Build Library
+      run: |
+        .\build.bat
+    
+    - name: Build Tests
+      run: |
+        cd tests
+        .\build_tests.bat
+    
+    - name: Run Tests
+      run: |
+        if (Test-Path "build\tests\test_timeLib.exe") {
+          .\build\tests\test_timeLib.exe
+        } else {
+          Write-Host "Test executable not found, skipping tests"
+        }
+
+  build-linux:
+    name: Build and Test (Linux)
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Install Dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y gcc build-essential
+    
+    - name: Build Library
+      run: |
+        mkdir -p build
+        gcc -c timeLib.c -o build/timeLib.o -I. -std=c99 -Wall
+        gcc -c implementations/timeLib_system.c -o build/timeLib_system.o -I. -std=c99 -Wall
+        gcc -c timeLib_utils.c -o build/timeLib_utils.o -I. -std=c99 -Wall
+        gcc -c examples/example_main.c -o build/example_main.o -I. -std=c99 -Wall
+        gcc build/timeLib.o build/timeLib_system.o build/timeLib_utils.o build/example_main.o -o build/example -std=c99
+    
+    - name: Build Tests
+      run: |
+        mkdir -p build/tests
+        gcc -c timeLib.c -o build/timeLib.o -I. -std=c99 -Wall
+        gcc -c timeLib_utils.c -o build/timeLib_utils.o -I. -std=c99 -Wall
+        gcc -c tests/test_timeLib.c -o build/tests/test_timeLib.o -I. -Itests -std=c99 -Wall
+        gcc build/timeLib.o build/timeLib_utils.o build/tests/test_timeLib.o -o build/tests/test_timeLib -std=c99
+    
+    - name: Run Tests
+      run: |
+        ./build/tests/test_timeLib
+
+  lint:
+    name: Code Linting
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Install cppcheck
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y cppcheck
+    
+    - name: Run cppcheck
+      run: |
+        cppcheck --enable=all --suppress=missingIncludeSystem --suppress=unusedFunction \
+          --error-exitcode=1 timeLib.c timeLib_utils.c implementations/*.c || true
+

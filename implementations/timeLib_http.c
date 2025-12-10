@@ -292,8 +292,16 @@ winhttp_cleanup:
 #endif
 
     // Fallback: return mock data
-    *ppcResponse = strdup("{\"year\":2025,\"month\":1,\"day\":19,\"hour\":14,\"minute\":30,\"second\":45,\"milliseconds\":123}");
-    return RET_TYPE_SUCCESS;
+    // Use malloc+strcpy instead of strdup for better portability (strdup is C23)
+    const char *pcMockData = "{\"year\":2025,\"month\":1,\"day\":19,\"hour\":14,\"minute\":30,\"second\":45,\"milliseconds\":123}";
+    size_t u32Len = strlen(pcMockData);
+    *ppcResponse = (char *)malloc(u32Len + 1);
+    if (*ppcResponse != NULL)
+    {
+        memcpy(*ppcResponse, pcMockData, u32Len + 1);
+        return RET_TYPE_SUCCESS;
+    }
+    return RET_TYPE_MEMORY_ERROR;
 }
 
 static uint64_t u64GetCurrentTimeMs(void)

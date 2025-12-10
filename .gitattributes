@@ -1,0 +1,35 @@
+# Git attributes for consistent line endings and file handling
+
+# Auto detect text files and perform LF normalization
+* text=auto
+
+# Source code files
+*.c text eol=lf
+*.h text eol=lf
+
+# Scripts
+*.bat text eol=crlf
+*.sh text eol=lf
+*.py text eol=lf
+
+# Documentation
+*.md text eol=lf
+*.txt text eol=lf
+
+# Configuration
+*.yml text eol=lf
+*.yaml text eol=lf
+*.json text eol=lf
+
+# Images (binary)
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+
+# Archives (binary)
+*.zip binary
+*.tar binary
+*.gz binary
+

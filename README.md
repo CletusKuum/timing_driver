@@ -73,20 +73,26 @@ gcc build/timeLib.o build/timeLib_system.o build/timeLib_utils.o build/example_m
 
 ```
 timing_driver/
-├── timeLib.h              # Main interface header
-├── timeLib.c              # Interface implementation
-├── timeLib_utils.h        # DateTime utility functions
-├── timeLib_utils.c        # Utility implementation
+├── timeLib.h/c            # Main library interface
+├── timeLib_utils.h/c      # DateTime utility functions
+├── timeLib_config.h        # Configuration options
+├── common.h               # Common definitions
 ├── implementations/       # Time source implementations
-│   ├── timeLib_system.c   # System time (gettimeofday)
-│   ├── timeLib_windows.c  # Windows time
-│   ├── timeLib_rtc.c      # RTC hardware (template)
-│   └── timeLib_http.c     # HTTP simulator
+│   ├── timeLib_system.c/h # System time (Linux/Mac)
+│   ├── timeLib_windows.c/h# Windows time
+│   ├── timeLib_rtc.c/h    # RTC hardware (template)
+│   └── timeLib_http.c/h   # HTTP simulator
 ├── examples/
 │   └── example_main.c     # Complete example
-├── simulator/            # Python HTTP simulator for testing
-└── build.bat             # Windows build script
+├── tests/                 # Unit tests
+│   ├── test_timeLib.c     # Core tests
+│   ├── test_edge_cases.c  # Edge case tests
+│   └── unity.h            # Test framework
+├── simulator/             # Python HTTP simulator
+├── .github/workflows/     # CI/CD workflows
+└── build.bat              # Windows build script
 ```
+
 
 ## Available Implementations
 
@@ -235,9 +241,73 @@ vHalRegisterTimeInterface(&sTimeInterfaceHTTP);
 
 MIT License - see LICENSE file for details
 
+## Testing
+
+The project includes a comprehensive unit test suite using a lightweight Unity-style test framework.
+
+### Running Tests
+
+**Windows:**
+```bash
+cd tests
+.\build_tests.bat
+.\build\tests\test_timeLib.exe
+```
+
+**Linux/Mac:**
+```bash
+cd tests
+mkdir -p build/tests
+gcc -c ../timeLib.c -o build/timeLib.o -I.. -std=c99 -Wall
+gcc -c ../timeLib_utils.c -o build/timeLib_utils.o -I.. -std=c99 -Wall
+gcc -c test_timeLib.c -o build/tests/test_timeLib.o -I.. -I. -std=c99 -Wall
+gcc build/timeLib.o build/timeLib_utils.o build/tests/test_timeLib.o -o build/tests/test_timeLib -std=c99
+./build/tests/test_timeLib
+```
+
+### Test Coverage
+
+- ✅ Interface registration and retrieval
+- ✅ DateTime conversion (epoch ↔ datetime)
+- ✅ DateTime validation
+- ✅ DateTime comparison
+- ✅ DateTime arithmetic
+- ✅ Edge cases (null pointers, invalid dates, leap years)
+- ✅ Error handling
+
+See `tests/` directory for all test files.
+
+## Continuous Integration
+
+The project uses GitHub Actions for automated testing on:
+- Windows (MinGW)
+- Linux (GCC)
+
+See `.github/workflows/ci.yml` for CI configuration.
+
+## Code Quality
+
+- **Memory Safety**: Uses portable memory allocation patterns (no `strdup()` dependency)
+- **Error Handling**: Comprehensive null pointer checks and error codes
+- **Portability**: Fixed-width types, platform-agnostic design
+- **Documentation**: Inline comments and API documentation
+- **Testing**: Unit tests with edge case coverage
+
+## Configuration
+
+The library can be configured via `timeLib_config.h` for different environments:
+
+- **Embedded Systems**: Disable HTTP, use static buffers
+- **Desktop Applications**: Enable all features
+- **Safety-Critical**: MISRA C compliance options
+
+See `timeLib_config.h` for all configuration options.
+
 ## Contributing
 
 Contributions are welcome! Please feel free to submit a Pull Request.
+
+See `CONTRIBUTING.md` for guidelines.
 
 ## Author
 

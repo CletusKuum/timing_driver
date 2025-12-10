@@ -1,4 +1,4 @@
-# Build artifacts
+# Build artifacts and compiled files
 build/
 *.o
 *.obj
@@ -17,6 +17,7 @@ build/
 *.swo
 *~
 .DS_Store
+Thumbs.db
 
 # Compiler output
 *.d
@@ -37,17 +38,21 @@ build/
 __pycache__/
 *.py[cod]
 *$py.class
-*.so
 .Python
 env/
 venv/
 *.egg-info/
 dist/
-build/
+
+# Test artifacts
+tests/build/
+tests/*.o
+tests/*.exe
 
 # Keep documentation images
 !image/
 !image/**/*
 
+# Cursor/Editor specific
 .cursorrules
 
