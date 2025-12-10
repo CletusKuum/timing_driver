@@ -114,10 +114,10 @@ int main(void)
             bTimeUtils_FormatDateTime(&sCurrentDateTime, acBuffer, sizeof(acBuffer));
             printf("%s\n", acBuffer);
             
-            // Calculate how long it took
+            // Calculate how long it took to execute the event
             if (bTimeUtils_DateTimeDifference(&sCurrentDateTime, &sFutureDateTime, &sDifference))
             {
-                printf("   Elapsed: %lld milliseconds\n", (long long)sDifference.i64TotalMs);
+                printf("   Elapsed: %lld milliseconds to execute the event\n", (long long)sDifference.i64TotalMs);
             }
             
             // Schedule next event (5 seconds from now)
